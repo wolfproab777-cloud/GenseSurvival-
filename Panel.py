@@ -3,7 +3,7 @@ import requests
 import telebot
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "SIZNING_BOT_TOKENINGIZ")
-ADMIN_TG_IDS = {123456789}  # O'zingizning Telegram ID ingiz
+ADMIN_TG_IDS = {8075439463}  # O'zingizning Telegram ID ingiz
 FIREBASE_URL = "https://gense-survival-default-rtdb.europe-west1.firebasedatabase.app"
 
 bot = telebot.TeleBot(BOT_TOKEN)
