@@ -358,13 +358,11 @@ def cmd_unban(message):
 @bot.message_handler(commands=["playerinfo"])
 def cmd_playerinfo(message):
     uid = message.from_user.id
-    if not is_bot_admin(uid):
-        bot.reply_to(message, t(uid, "no_admin"), parse_mode="HTML")
-        return
     parts = message.text.split()
     if len(parts) < 2:
         bot.reply_to(message, t(uid, "usage_pinfo"), parse_mode="HTML")
         return
+
     pid = parts[1].strip()
     player = db_get(f"players/{pid}")
     if not isinstance(player, dict):
@@ -386,6 +384,7 @@ def cmd_playerinfo(message):
         reason=reason,
     )
     bot.reply_to(message, msg, parse_mode="HTML")
+    
 
 
 @bot.message_handler(commands=["infoban"])
