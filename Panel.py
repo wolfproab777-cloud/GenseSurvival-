@@ -1,4 +1,5 @@
 import os
+import time
 import threading
 from http.server import HTTPServer, BaseHTTPRequestHandler
 import requests
@@ -48,6 +49,20 @@ TEXTS = {
         "tg_admin_added": "Telegram ID <code>{tid}</code> bot admini qilindi!",
         "usage_deladmin": "Ishlatish: <code>/deladmin &lt;telegram_id&gt;</code>",
         "tg_admin_removed": "Telegram ID <code>{tid}</code> adminlikdan olindi.",
+        "help_text": (
+            "<b>Bosh admin (Owner) buyruqlari:</b>\n"
+            "• /start yoki /lang — tilni tanlash\n"
+            "• /playerinfo &lt;player_id&gt; — o'yinchi ma'lumotlari (barcha uchun)\n"
+            "• /givecoin &lt;player_id&gt; &lt;miqdor&gt; — moneta berish\n"
+            "• /giveprime &lt;player_id&gt; — PRIME berish\n"
+            "• /giveadmin &lt;player_id&gt; — o'yinga ADMIN berish\n"
+            "• /ban &lt;player_id&gt; &lt;sabab&gt; — o'yinchini bloklash\n"
+            "• /unban &lt;player_id&gt; — blokdan chiqarish\n"
+            "• /infoban — ban olgan o'yinchilar ro'yxati\n"
+            "• /addadmin &lt;telegram_id&gt; — Telegram bot admini qo'shish\n"
+            "• /deladmin &lt;telegram_id&gt; — Telegram bot adminini olish\n"
+            "• /help — buyruqlar ro'yxati"
+        ),
         "yes": "Bor",
         "no": "Yo'q",
     },
@@ -87,6 +102,20 @@ TEXTS = {
         "tg_admin_added": "Telegram ID <code>{tid}</code> назначен админом бота!",
         "usage_deladmin": "Использование: <code>/deladmin &lt;telegram_id&gt;</code>",
         "tg_admin_removed": "Telegram ID <code>{tid}</code> снят с админки.",
+        "help_text": (
+            "<b>Команды главного администратора (Owner):</b>\n"
+            "• /start или /lang — выбор языка\n"
+            "• /playerinfo &lt;player_id&gt; — информация об игроке (для всех)\n"
+            "• /givecoin &lt;player_id&gt; &lt;кол-во&gt; — выдать монеты\n"
+            "• /giveprime &lt;player_id&gt; — выдать PRIME\n"
+            "• /giveadmin &lt;player_id&gt; — выдать ADMIN в игре\n"
+            "• /ban &lt;player_id&gt; &lt;причина&gt; — забанить игрока\n"
+            "• /unban &lt;player_id&gt; — разбанить игрока\n"
+            "• /infoban — список забаненных игроков\n"
+            "• /addadmin &lt;telegram_id&gt; — добавить админа бота\n"
+            "• /deladmin &lt;telegram_id&gt; — снять админа бота\n"
+            "• /help — список команд"
+        ),
         "yes": "Есть",
         "no": "Нет",
     },
@@ -126,6 +155,20 @@ TEXTS = {
         "tg_admin_added": "Telegram ID <code>{tid}</code> is now a bot admin!",
         "usage_deladmin": "Usage: <code>/deladmin &lt;telegram_id&gt;</code>",
         "tg_admin_removed": "Telegram ID <code>{tid}</code> removed from bot admins.",
+        "help_text": (
+            "<b>Owner Commands:</b>\n"
+            "• /start or /lang — select language\n"
+            "• /playerinfo &lt;player_id&gt; — player info (for everyone)\n"
+            "• /givecoin &lt;player_id&gt; &lt;amount&gt; — give coins\n"
+            "• /giveprime &lt;player_id&gt; — give PRIME\n"
+            "• /giveadmin &lt;player_id&gt; — give in-game ADMIN\n"
+            "• /ban &lt;player_id&gt; &lt;reason&gt; — ban player\n"
+            "• /unban &lt;player_id&gt; — unban player\n"
+            "• /infoban — list banned players\n"
+            "• /addadmin &lt;telegram_id&gt; — add Telegram bot admin\n"
+            "• /deladmin &lt;telegram_id&gt; — remove Telegram bot admin\n"
+            "• /help — show commands"
+        ),
         "yes": "Yes",
         "no": "No",
     },
@@ -205,6 +248,15 @@ def cmd_start(message):
         types.InlineKeyboardButton("English", callback_data="setlang_en"),
     )
     bot.reply_to(message, t(message.from_user.id, "choose_lang"), reply_markup=kb)
+
+
+@bot.message_handler(commands=["help"])
+def cmd_help(message):
+    uid = message.from_user.id
+    if not is_owner(uid):
+        bot.reply_to(message, t(uid, "not_owner"), parse_mode="HTML")
+        return
+    bot.reply_to(message, t(uid, "help_text"), parse_mode="HTML")
 
 
 @bot.callback_query_handler(func=lambda call: call.data.startswith("setlang_"))
@@ -384,7 +436,6 @@ def cmd_playerinfo(message):
         reason=reason,
     )
     bot.reply_to(message, msg, parse_mode="HTML")
-    
 
 
 @bot.message_handler(commands=["infoban"])
@@ -415,4 +466,13 @@ def cmd_infoban(message):
 
 if __name__ == "__main__":
     threading.Thread(target=start_port_server, daemon=True).start()
-    bot.infinity_polling(skip_pending=True)
+    while True:
+        try:
+            bot.infinity_polling(
+                skip_pending=True,
+                timeout=20,
+                long_polling_timeout=20,
+            )
+        except Exception as e:
+            print("Polling error:", e)
+            time.sleep(5)
